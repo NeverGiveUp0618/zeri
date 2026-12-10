@@ -1,0 +1,30 @@
+{
+  "date": "2026-12-10",
+  "baseline": "427472e",
+  "scope": "Add a separate learning priority index; preserve all sourced definitions, judgements, question IDs and answer records.",
+  "counts": {
+    "applied": 311,
+    "reference": 104,
+    "core": 28,
+    "common": 65
+  },
+  "priorityBasis": "依据站内课程的常用择日入口、主要忌项、德赦吉神与用事范围安排学习顺序。此处是学习优先级；吉凶轻重仍看每词的原文依据，不把先学等同大凶、后学等同可忽略。",
+  "protectedSources": {
+    "question-bank/glossary/terms.json": "442c6aca76afc072e46b2a0c20b32143ea64ba45a30563723fc7745ccf4f0129",
+    "question-bank/glossary/questions.json": "df69ad2536eed6a3c4cda6e093ce8a8877bfb088db8620d291792b7325e7d6db",
+    "question-bank/questions.json": "250d7d4b904e7745743efe2bd6e483307507664c41daa45b1a832d959b0393d3"
+  },
+  "validation": {
+    "glossaryAudit": "508 terms / 502 questions passed",
+    "glossaryRegression": 38,
+    "priorityRegression": 13,
+    "offlineRegression": 6,
+    "browserWidths": [
+      320,
+      390,
+      820,
+      1440
+    ]
+  },
+  "legacyAuditNote": "audit_term_algorithms.py locks the historical 446-question snapshot from November 25; it already differs from the 502-question baseline 427472e. The three protected current source files above are byte-for-byte unchanged by this change."
+}

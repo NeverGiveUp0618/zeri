@@ -34,6 +34,16 @@ def build():
   assert len(q['e'])>=20,q['id']
   assert not re.search('中观|视频|奇门|六爻',json.dumps(q,ensure_ascii=False)),q['id']
  data=dict(terms=T,questions=Q,categories=[dict(id=i,title=n) for i,n in CATEGORIES],sources=S['sources'],checked=S['checked'])
+ L=json.loads((BASE/'learning.json').read_text())
+ levels={x['id'] for x in L['levels']};assert levels=={'core','common','applied','reference'}
+ core=[i for g in L['coreGroups'] for i in g['terms']];common=L['commonTerms']
+ assert len(core)==len(set(core)) and len(common)==len(set(common)) and not set(core)&set(common)
+ assert set(core+common)<=set(by) and set(L['appliedCategories'])<=set(cats)
+ L['termLevels']={t['id']:('core' if t['id'] in core else 'common' if t['id'] in common else 'applied' if t['category'] in L['appliedCategories'] or t.get('judgement') else 'reference') for t in T}
+ L['order']=core+common+[t['id'] for t in T if t['id'] not in set(core+common)]
+ assert len(L['order'])==len(T) and len(set(L['order']))==len(T)
+ data['learning']=L
+
  assert not re.search('中观|视频|奇门|六爻',json.dumps(data,ensure_ascii=False))
  # Reuse existing page images only; unavailable page images never become broken URLs.
  assets=json.loads((ROOT/'question-bank/page-assets.json').read_text())

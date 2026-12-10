@@ -89,3 +89,11 @@ NODE_PATH=../bazi-course/node_modules node tests_calculation.js
 ```
 
 仍运行名词、原题库和离线回归；缓存版本为 `zeri-v45-calculation-practice`，预缓存推算两脚本。首批范围与验收详见 `question-bank/calculation/首批复核.md`。
+
+## 2026-12-10 名词学习优先级
+
+508词新增独立学习分层：核心先学28词、常用再学65词、按事选学311词、基础查用104词。首次进入名词页默认核心28词（旧版首次升级也切入核心层，原阅读范围备份在reader.previousRange，练习成绩不变），依次为主要忌项、常用吉神、日值辨别及用事判断。学习排序依据现有课程的常用入口和适用范围，不改原有吉凶性质、轻重及出处。
+
+支持优先级、用途分类、吉凶性质与搜索叠加；词条前后翻页限定当前范围，返回及刷新保留选择。“练当前范围”只组所选词的既有题目，沿用稳定ID及原练习记录。全部词条和原14类仍可查看。
+
+分层源为 `question-bank/glossary/learning.json`，构建并入名词数据；名词原文、502道名词题和1413道教材题源均未修改。验证：`python3 build_glossary.py`、`python3 audit_glossary.py`、`NODE_PATH=../bazi-course/node_modules node tests_glossary.js`、`NODE_PATH=../bazi-course/node_modules node tests_term_priority.js`、`node tests_question_sw.js`。缓存升至 `zeri-v49-term-priority`。

@@ -11,7 +11,7 @@ function browser(saved={},hash='#terms'){
 }
 (async()=>{
  let b=browser({'zeri_course_v1':'legacy'}),w=b.w,$=b.$;await sleep(25);const go=async h=>{w.ZeriQuiz.go(h);await sleep(10)};
- t('底栏合并名词与训练，教材题库与题目源同步',()=>{assert($('[data-view="terms"]'));assert(!$('[data-view="term-training"]'));assert.equal(w.document.querySelectorAll('.nav button').length,4);assert.equal(w.ZERI_BANK.questions.length,JSON.parse(fs.readFileSync('question-bank/questions.json','utf8')).length);assert.equal(w.ZERI_TERMS.terms.length,508);assert.equal(w.ZERI_TERMS.questions.length,502)});
+ t('底栏合并名词与训练，教材题库与题目源同步',()=>{assert($('[data-view="terms"]'));assert(!$('[data-view="term-training"]'));assert.equal(w.document.querySelectorAll('.nav button').length,3);assert.equal(w.ZERI_BANK.questions.length,JSON.parse(fs.readFileSync('question-bank/questions.json','utf8')).length);assert.equal(w.ZERI_TERMS.terms.length,508);assert.equal(w.ZERI_TERMS.questions.length,502)});
  t('默认先学28个核心词，分忌项、吉神、日值、用事四组',()=>{assert.equal(w.document.querySelectorAll('.term-group').length,4);assert.equal(w.document.querySelectorAll('.term-card').length,28);assert.equal(w.document.querySelector('[data-term-priority="core"]').getAttribute('aria-pressed'),'true');assert($('#term-card-zt-岁破'));assert(!$('#term-card-zt-芒神'))});
  $('[data-term-priority=""]').click();
  t('全部名词保留14类折叠，不全屏铺开；卡片先看大白话，点进才看专业解释',()=>{assert.equal(w.document.querySelectorAll('.term-group').length,14);assert.equal(w.document.querySelectorAll('.term-group[open]').length,0);const c=w.document.querySelector('#term-card-zt-祭祀 span').textContent;assert(c===terms[0].plain&&c!==terms[0].definition)});
@@ -74,10 +74,10 @@ function browser(saved={},hash='#terms'){
  t('回炉答对仍保留错题，完成仅一条记录且首答0/1',()=>{assert(w.ZeriTerms.state.wrong[id].active);assert.equal(w.ZeriTerms.state.sessions.length,1);assert.equal(w.ZeriTerms.state.sessions[0].correct,0);assert.equal(w.ZeriTerms.state.sessions[0].total,1);assert.equal(w.ZeriTerms.state.seen[id].attempts,1)});
  await go('terms-wrong');$('#term-wrong-category').value='build';$('#term-wrong-category').dispatchEvent(new w.Event('change'));
  t('名词错题按分类筛选，有错项、解析和解释链接',()=>{assert($('.wrong-card'));assert($('.wrong-card').textContent.includes(q.w[0]));assert($('.wrong-card a').href.includes('term/'));$('.wrong-card .explanation').click();assert.equal(w.YGN_HOOK.loc().id,q.term)});
- $('[data-term-resolve]').click();t('手动订正可逆，不删除历史',()=>{assert(!w.ZeriTerms.state.wrong[id].active);$('[data-term-wrong-status="resolved"]').click();$('[data-term-resolve]').click();assert(w.ZeriTerms.state.wrong[id].active)});
+ $('[data-term-resolve]').click();t('移出后隐藏且保留历史，再答错会重新加入',()=>{assert(!w.ZeriTerms.state.wrong[id].active);assert(!$('[data-term-wrong-status]'));const round=w.ZeriQuizCore.start([q],w.ZeriTerms.state,{mode:'wrong',size:1});w.ZeriQuizCore.answer(w.ZeriTerms.state,round,q,q.w[0]);assert(w.ZeriTerms.state.wrong[id].active)});
  await go('term-training');$('[data-term-start="all"]').click();await sleep(15);const active=w.ZeriTerms.state.active.id;await go('term/zt-破土');$('[data-term-practice]').click();
  t('切新名词组前保留未完组，可选择继续原组',()=>{assert($('#switch-dialog').open);assert.equal(w.ZeriTerms.state.active.id,active);$('#keep-round').click()});await sleep(15);
- await go('term-records');t('名词训练记录有独立入口与统计',()=>{assert($('#app').textContent.includes('名词首答正确率'));assert($('#app').textContent.includes('0/1'))});
+ await go('term-records');t('旧名词记录地址转到错题本，历史统计仍保留',()=>{assert.equal(w.location.hash,'#terms-wrong');assert(w.ZeriTerms.state.sessions.length);assert(!$('[data-view="records"]'))});
  await go('wrong');t('共用错题入口能进入名词错题，原错题不被合并',()=>assert($('a[href="#terms-wrong"]').textContent.includes('1')));
  t('无脚本错误、所有来源为有效HTTPS地址',()=>{assert.equal(b.errors.length,0);assert(Object.values(w.ZERI_TERMS.sources).every(s=>s.url.startsWith('https://')))});
  b.dom.window.close();b=browser({'zeri_terms_v1':'{bad','zeri_qbank_v1':saved.zeri_qbank_v1},'#term-training');await sleep(20);

@@ -42,3 +42,6 @@ dialog{max-width:min(90vw,500px);border:1px solid var(--line);border-radius:16px
 @media(max-width:600px){.term-priority-nav{grid-template-columns:repeat(2,minmax(0,1fr))}.term-priority:last-child{grid-column:1/-1;flex-direction:row;justify-content:center;gap:12px}.term-learning-intro{padding:14px}.term-search{flex-wrap:wrap}.term-search select{flex:1;min-width:0}.term-learning-toolbar{align-items:flex-start}}
 
 @media(max-width:600px){.term-search{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.term-search input{grid-column:1/-1}.term-search select{width:100%;max-width:100%;font-size:14px}.term-learning-intro>p{font-size:14px;line-height:1.7}.term-learning-intro .notice{margin-bottom:0}}
+
+/* Three destinations; wrong questions are the review entry. */
+.wrong-tabs{display:flex;gap:8px;margin:0 0 18px}.wrong-tabs a{flex:1;text-align:center;padding:9px 6px}.wrong-start p:first-child{margin-bottom:10px}.wrong-start>.btn{min-width:170px}.wrong-start .notice{margin-bottom:0}.wrong-filter{padding:0 16px 16px}.wrong-card .actions{margin-top:14px}.wrong-card>details{margin-bottom:12px}

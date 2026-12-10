@@ -97,3 +97,9 @@ NODE_PATH=../bazi-course/node_modules node tests_calculation.js
 支持优先级、用途分类、吉凶性质与搜索叠加；词条前后翻页限定当前范围，返回及刷新保留选择。“练当前范围”只组所选词的既有题目，沿用稳定ID及原练习记录。全部词条和原14类仍可查看。
 
 分层源为 `question-bank/glossary/learning.json`，构建并入名词数据；名词原文、502道名词题和1413道教材题源均未修改。验证：`python3 build_glossary.py`、`python3 audit_glossary.py`、`NODE_PATH=../bazi-course/node_modules node tests_glossary.js`、`NODE_PATH=../bazi-course/node_modules node tests_term_priority.js`、`node tests_question_sw.js`。缓存升至 `zeri-v49-term-priority`。
+
+## 2026-12-11 精简练习入口
+
+底栏只留题库、名词、错题三项，去掉独立学习记录、今日复习和已订正列表。教材、名词、推算错题共用简洁入口：一键刷错题，解析默认折叠，筛选收起，可手动移出；连续两轮首答正确仍自动移出，答错会重新加入。首页与组末页减少统计和重复操作。
+
+既有作答、错题历史和未完成组继续自动保存；旧记录链接跳转到对应错题页。名词学习优先级与原题目、解析、出处保持不变。缓存版本 `zeri-v51-simple-practice`。验证：教材34项、名词38项、推算23项、学习优先级13项、离线缓存6项通过；真实浏览器21项通过，检查320、390、1440宽度、三类错题开练与旧记录兼容。

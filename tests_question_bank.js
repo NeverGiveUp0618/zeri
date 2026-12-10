@@ -30,7 +30,7 @@ function browser(saved={},hash=''){
 }
 (async()=>{
  let b=browser({'zeri_course_v1':'{"read":{"zp-01":true}}'}),{w,$}=b;await sleep(30);
- t('新增名词解释与训练，保留题库错题记录且无旧课程入口',()=>{assert.equal($('title').textContent,'择日题库');assert.equal(w.document.querySelectorAll('.nav button').length,4);assert(!$('#course-view'));assert(!w.document.querySelector('script[src="data-course.js"]'));assert.equal(w.localStorage.getItem('zeri_course_v1'),'{"read":{"zp-01":true}}')});
+ t('新增名词解释与训练，保留题库错题记录且无旧课程入口',()=>{assert.equal($('title').textContent,'择日题库');assert.equal(w.document.querySelectorAll('.nav button').length,3);assert(!$('#course-view'));assert(!w.document.querySelector('script[src="data-course.js"]'));assert.equal(w.localStorage.getItem('zeri_course_v1'),'{"read":{"zp-01":true}}')});
  t('每本教材和每个有题原课时都可达',()=>{const D=w.ZERI_BANK;assert.equal(w.document.querySelectorAll('.book').length,D.catalog.books.length);assert.equal(w.document.querySelectorAll('[data-chapter]').length,new Set(DATA.map(q=>q.chapter)).size)});
  $('#book-search').value='安床';$('#book-search').dispatchEvent(new w.Event('input'));t('搜索按章节和考点过滤，展开匹配教材',()=>{assert(w.document.querySelectorAll('[data-chapter]').length>0);assert([...w.document.querySelectorAll('.book')].every(x=>x.open))});
  const go=async h=>{w.ZeriQuiz.go(h);await sleep(25)};
@@ -51,7 +51,7 @@ function browser(saved={},hash=''){
  await go('wrong');t('错题本有真实错项、原教材回查与单题重练',()=>{const d=$('.wrong-card');assert(d);assert(d.textContent.includes(question.w[0]));assert(d.querySelector('.source-link'));assert(d.querySelector('[data-practice]'))});
  $('#wrong-book').value=question.book;$('#wrong-book').dispatchEvent(new w.Event('change'));$('#wrong-chapter').value=question.chapter;$('#wrong-chapter').dispatchEvent(new w.Event('change'));
  t('错题按教材及章节筛选成立',()=>{assert($('.wrong-card'));assert.equal($('#wrong-chapter').value,question.chapter)});
- $('[data-resolve]').click();t('手动订正可逆且不会删除错题历史',()=>{assert(!w.ZeriQuiz.state.wrong[id].active);$('[data-wrong-status="resolved"]').click();assert($('.wrong-card'));$('[data-resolve]').click();assert(w.ZeriQuiz.state.wrong[id].active)});
+ $('[data-resolve]').click();t('移出后隐藏，历史保留；再次答错自动回到错题本',()=>{assert(!w.ZeriQuiz.state.wrong[id].active);assert(!$('.wrong-card'));assert(!$('[data-wrong-status]'));const round=w.ZeriQuizCore.start([question],w.ZeriQuiz.state,{mode:'wrong',size:1});w.ZeriQuizCore.answer(w.ZeriQuiz.state,round,question,question.w[0]);assert(w.ZeriQuiz.state.wrong[id].active)});
  await go('bank');$('[data-action="mixed"]').click();t('未完组切换需要选择，当前进度未被默默覆盖',()=>{assert($('#switch-dialog').open);assert.equal(w.ZeriQuiz.state.active.index,1);$('#keep-round').click()});await sleep(20);
  t('当前题库无脚本运行异常',()=>assert.equal(b.errors.length,0));
  b.dom.window.close();console.log('通过 '+n+' 项题库、状态、错题和原页回查检查');

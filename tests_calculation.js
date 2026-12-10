@@ -11,7 +11,7 @@ function browser(saved={},hash='#bank'){
 }
 (async()=>{
  let b=browser(),w=b.w,$=b.$;await sleep(20);const go=async route=>{w.ZeriQuiz.go(route);await sleep(5)};
- check('题库有推算练习入口，保留四个底栏',()=>{assert($('a[href="#calculation"]'));assert.equal(w.document.querySelectorAll('.nav button').length,4)});
+ check('题库有推算练习入口，精简为三个底栏',()=>{assert($('a[href="#calculation"]'));assert.equal(w.document.querySelectorAll('.nav button').length,3)});
  await go('terms');check('名词目录有推算入口',()=>assert($('a[href="#calculation"]')));
  await go('term/zt-真禄');check('有题的词条可直接练起法',()=>assert($('[data-calc-term="zt-真禄"]')));
  await go('calculation');check('130题六类40种起法与题量设置可达',()=>{assert($('#app').textContent.includes('130道'));assert.equal($('#calc-category').options.length,7);assert.equal(w.document.querySelectorAll('[data-calc-term]').length,40);assert($('#calc-size'))});
@@ -43,14 +43,14 @@ function browser(saved={},hash='#bank'){
  $('[data-calc-next]').click();await sleep(12);$('[data-calc-answer="'+s.queue[1].opts.indexOf(q.a)+'"]').click();$('[data-calc-next]').click();await sleep(12);
  check('手动下一题完成组末回炉，不重复首答且错题保留',()=>{assert(s.done);assert.equal(w.ZeriCalc.state.seen[q.id].attempts,attempts);assert(w.ZeriCalc.state.wrong[q.id].active);assert($('#app').textContent.includes('0 / 1'))});
  await go('calc-records');check('完成记录首答与回炉分开统计',()=>{assert.equal(w.ZeriCalc.state.sessions.length,1);assert.equal(w.ZeriCalc.state.sessions[0].correct,0);assert.equal(w.ZeriCalc.state.sessions[0].redoCorrect,1)});
- await go('calc-wrong');$('[data-calc-resolve]').click();check('订正操作保留历史并可逆',()=>{assert(!w.ZeriCalc.state.wrong[q.id].active);$('[data-calc-status="resolved"]').click();$('[data-calc-resolve]').click();assert(w.ZeriCalc.state.wrong[q.id].active)});
- $('[data-calc-status="active"]').click();$('.wrong-card details').open=true;$('.source-link').click();await sleep(12);check('从推算错题回看词条后返回错题页',()=>assert($('.back-row a').href.endsWith('#calc-wrong')));
+ await go('calc-wrong');$('[data-calc-resolve]').click();check('移出不删除历史，后续答错自动再加入',()=>{assert(!w.ZeriCalc.state.wrong[q.id].active);assert(!$('[data-calc-status]'));const round=w.ZeriQuizCore.start([q],w.ZeriCalc.state,{mode:'wrong',size:1});w.ZeriQuizCore.answer(w.ZeriCalc.state,round,q,q.w[0]);assert(w.ZeriCalc.state.wrong[q.id].active)});
+ await go('calc-wrong');$('.wrong-card details').open=true;$('.source-link').click();await sleep(12);check('从推算错题回看词条后返回错题页',()=>assert($('.back-row a').href.endsWith('#calc-wrong')));
  await go('calculation');w.YGN_HOOK.go(loc);await sleep(12);check('笔记回出处显示原推算题、解析，不覆盖当前组',()=>{assert.equal(w.YGN_HOOK.loc().id,q.id);assert($('#app').textContent.includes(q.q));assert(q.steps.every(step=>$('#app').textContent.includes(step)))});
  await go('calculation');$('#calc-category').value='';$('#calc-category').dispatchEvent(new w.Event('change',{bubbles:true}));$('[data-calc-term="zt-真禄"]').click();await sleep(12);const original=w.ZeriCalc.state.active.id;await go('calculation');$('[data-calc-start="all"]').click();
  check('切换新组先保留未完组，可继续原组',()=>{assert($('#switch-dialog').open);assert.equal(w.ZeriCalc.state.active.id,original);$('#keep-round').click()});await sleep(12);
  await go('calculation');$('[data-calc-start="all"]').click();$('#replace-round').click();await sleep(12);check('明确换组后组题成功',()=>assert.notEqual(w.ZeriCalc.state.active.id,original));
  await go('wrong');check('共用错题入口接推算错题数',()=>assert($('a[href="#calc-wrong"]').textContent.includes('1')));
- await go('records');check('共用记录入口接推算记录',()=>assert($('a[href="#calc-records"]')));
+ await go('records');check('旧记录入口转到错题本',()=>{assert.equal(w.location.hash,'#wrong');assert(!$('[data-view="records"]'))});
  check('全流程无脚本异常',()=>assert.equal(b.errors.length,0));
  b.dom.window.close();b=browser({'zeri_calc_v1':'{bad'},'#calculation');await sleep(20);check('损坏推算存储单独回退',()=>assert.equal(b.w.ZeriCalc.state.v,1));b.dom.window.close();
  console.log('通过 '+count+' 项推算练习检查');

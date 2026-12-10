@@ -54,7 +54,7 @@ function render(){try{route=decodeURIComponent(location.hash.slice(1))}catch{rou
 window.addEventListener('click',e=>{const card=e.target.closest?.('.wrong-card[data-qid]');if(card)noteLoc={v:'qbank',id:card.dataset.qid}},true);
 document.addEventListener('change',e=>{if(e.target.id==='group-size'){state.size=+e.target.value;save()}});
 document.addEventListener('click',e=>{
- const view=e.target.closest('[data-view]');if(view){go(view.dataset.view);return}
+ const view=e.target.closest('[data-view]');if(view){go(view.dataset.view,true);return}
  const ch=e.target.closest('[data-chapter]');if(ch)return go('chapter/'+ch.dataset.chapter);
  const topic=e.target.closest('[data-topic]');if(topic){const f={chapter:topic.dataset.ch,topic:topic.dataset.topic};return begin(filter(f),{label:chapters[f.chapter].title+' · '+f.topic,filter:f})}
  const opt=e.target.closest('[data-answer]');if(opt)return choose(+opt.dataset.answer);

@@ -46,6 +46,14 @@ dialog{max-width:min(90vw,500px);border:1px solid var(--line);border-radius:16px
 /* Three destinations; wrong questions are the review entry. */
 .wrong-tabs{display:flex;gap:8px;margin:0 0 18px}.wrong-tabs a{flex:1;text-align:center;padding:9px 6px}.wrong-start p:first-child{margin-bottom:10px}.wrong-start>.btn{min-width:170px}.wrong-start .notice{margin-bottom:0}.wrong-filter{padding:0 16px 16px}.wrong-card .actions{margin-top:14px}.wrong-card>details{margin-bottom:12px}
 
-/* 折叠屏与大屏明显放大适配（外屏 1.12x，折叠屏展开内屏 1.22x，保持原布局结构不变） */
-body{zoom:1.12}
-@media(min-width:600px){body{zoom:1.22}}
+/* 折叠屏与大屏温和放大适配（约 +10%–14%，保持原布局结构不变） */
+body{font-size:17.5px;line-height:1.85}
+h1{font-size:24px}
+.top strong{font-size:18.5px}
+.nav button{font-size:15px}
+.term-card,.q-card,.card{padding:16px 18px}
+@media(min-width:600px){
+  body{font-size:18.5px}
+  main{padding:26px 28px calc(155px + env(safe-area-inset-bottom))}
+  .nav button{font-size:16px}
+}

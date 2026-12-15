@@ -57,3 +57,9 @@ h1{font-size:24px}
   main{padding:26px 28px calc(155px + env(safe-area-inset-bottom))}
   .nav button{font-size:16px}
 }
+
+/* 按钮保留横排文字，空间不足时整颗换行，避免手机上挤成单字竖列。 */
+.actions>.btn,.term-detail .actions>.btn{flex:0 0 auto;max-width:100%;white-space:nowrap;writing-mode:horizontal-tb;word-break:keep-all;overflow-wrap:normal;}
+.term-paging{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;}
+.term-paging .btn{max-width:none;width:100%;min-width:0;white-space:normal;word-break:normal;overflow-wrap:break-word;writing-mode:horizontal-tb;}
+@media(max-width:420px){.term-paging{grid-template-columns:repeat(2,minmax(0,1fr));}.term-paging>.muted:nth-child(2){grid-column:1/-1;grid-row:2;text-align:center;}.term-paging>:last-child{grid-column:2;grid-row:1;}}

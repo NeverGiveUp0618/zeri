@@ -63,3 +63,5 @@ h1{font-size:24px}
 .term-paging{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;}
 .term-paging .btn{max-width:none;width:100%;min-width:0;white-space:normal;word-break:normal;overflow-wrap:break-word;writing-mode:horizontal-tb;}
 @media(max-width:420px){.term-paging{grid-template-columns:repeat(2,minmax(0,1fr));}.term-paging>.muted:nth-child(2){grid-column:1/-1;grid-row:2;text-align:center;}.term-paging>:last-child{grid-column:2;grid-row:1;}}
+/* 练习入口逐行撑满可用宽度，保留完整横排文字。 */
+.term-practice .actions>.btn{flex:1 0 max-content;min-width:max-content;text-align:center;}

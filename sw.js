@@ -1,9 +1,9 @@
 /* 择日学习 Service Worker —— 离线缓存 */
-const CACHE = 'zeri-v56-full-width-actions';
+const CACHE = 'zeri-v57-2choice';
 const ASSETS = [
   './', './index.html', './question-bank/app.css', './question-bank/app.css?v=55', './question-bank/app.css?v=56', './question-bank/data.js',
-  './question-bank/core.js', './question-bank/app.js', './question-bank/glossary/data.js',
-  './question-bank/glossary/app.js', './question-bank/calculation/data.js', './question-bank/calculation/app.js', './manifest.json',
+  './question-bank/core.js', './question-bank/core.js?v=57', './question-bank/app.js', './question-bank/glossary/data.js',
+  './question-bank/glossary/app.js', './question-bank/calculation/data.js', './question-bank/calculation/app.js', './question-bank/calculation/app.js?v=57', './manifest.json',
   './icon-192.png', './icon-512.png', './icon-180.png'
 ];
 const SHARED = [

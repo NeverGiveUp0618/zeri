@@ -62,8 +62,9 @@ function browser(saved={},hash='#terms'){
  await go('term/zt-动土');$('[data-term-practice]').click();await sleep(15);let s=w.ZeriTerms.state.active,q=w.ZeriTerms.qb[s.queue[0].id];
  t('词条可开始专练，当前原题组及选项完全保留',()=>{assert.equal(s.base.length,1);assert(q.term==='zt-动土');assert.equal(w.ZeriQuiz.state.active.id,oldId);assert.equal(JSON.stringify(w.ZeriQuiz.state.active.queue),oldQueue)});
  t('答前一次一题，没有解析、答案提示或名词标题泄露',()=>{assert.equal(w.document.querySelectorAll('.question-card').length,1);assert(!$('.feedback'));assert(!$('.source-link'));assert.equal($('.badge').textContent,'修造与土工');assert(!$('.quiz-head').textContent.includes(q.a))});
- $('[data-term-answer="'+s.queue[0].opts.indexOf(q.w[0])+'"]').click();await sleep(10);
- t('答错立即存名词错题、禁用选项，原错题数据不混入',()=>{assert(w.ZeriTerms.state.wrong[q.id].active);assert.equal(w.document.querySelectorAll('.option:disabled').length,4);assert($('.feedback').textContent.includes(q.e));assert(!w.ZeriQuiz.state.wrong[q.id]);assert.equal(s.queue.length,2)});
+ const termWrong=s.queue[0].opts.find(v=>v!==q.a);
+ $('[data-term-answer="'+s.queue[0].opts.indexOf(termWrong)+'"]').click();await sleep(10);
+ t('答错立即存名词错题、禁用两选项，原错题数据不混入',()=>{assert(w.ZeriTerms.state.wrong[q.id].active);assert.equal(w.document.querySelectorAll('.option:disabled').length,2);assert($('.feedback').textContent.includes(q.e));assert(!w.ZeriQuiz.state.wrong[q.id]);assert.equal(s.queue.length,2)});
  $('.source-link').click();await sleep(15);t('答后可回词条出处，未完组仍停在已答题',()=>{assert($('.term-detail'));assert.equal(s.index,0);assert(s.answers[0])});
  $('.back-row a').click();await sleep(15);t('词条返回名词原题，答案与进度保留',()=>assert($('.feedback')));
  const saved=Object.fromEntries(Object.keys(w.localStorage).map(k=>[k,w.localStorage.getItem(k)])),id=q.id,opts=JSON.stringify(s.queue[0].opts);
@@ -73,8 +74,8 @@ function browser(saved={},hash='#terms'){
  $('[data-term-answer="'+s.queue[1].opts.indexOf(q.a)+'"]').click();await sleep(15);$('[data-term-next]').click();await sleep(15);
  t('回炉答对仍保留错题，完成仅一条记录且首答0/1',()=>{assert(w.ZeriTerms.state.wrong[id].active);assert.equal(w.ZeriTerms.state.sessions.length,1);assert.equal(w.ZeriTerms.state.sessions[0].correct,0);assert.equal(w.ZeriTerms.state.sessions[0].total,1);assert.equal(w.ZeriTerms.state.seen[id].attempts,1)});
  await go('terms-wrong');$('#term-wrong-category').value='build';$('#term-wrong-category').dispatchEvent(new w.Event('change'));
- t('名词错题按分类筛选，有错项、解析和解释链接',()=>{assert($('.wrong-card'));assert($('.wrong-card').textContent.includes(q.w[0]));assert($('.wrong-card a').href.includes('term/'));$('.wrong-card .explanation').click();assert.equal(w.YGN_HOOK.loc().id,q.term)});
- $('[data-term-resolve]').click();t('移出后隐藏且保留历史，再答错会重新加入',()=>{assert(!w.ZeriTerms.state.wrong[id].active);assert(!$('[data-term-wrong-status]'));const round=w.ZeriQuizCore.start([q],w.ZeriTerms.state,{mode:'wrong',size:1});w.ZeriQuizCore.answer(w.ZeriTerms.state,round,q,q.w[0]);assert(w.ZeriTerms.state.wrong[id].active)});
+ t('名词错题按分类筛选，有错项、解析和解释链接',()=>{assert($('.wrong-card'));assert($('.wrong-card').textContent.includes(termWrong));assert($('.wrong-card a').href.includes('term/'));$('.wrong-card .explanation').click();assert.equal(w.YGN_HOOK.loc().id,q.term)});
+ $('[data-term-resolve]').click();t('移出后隐藏且保留历史，再答错会重新加入',()=>{assert(!w.ZeriTerms.state.wrong[id].active);assert(!$('[data-term-wrong-status]'));const round=w.ZeriQuizCore.start([q],w.ZeriTerms.state,{mode:'wrong',size:1});const rw=round.queue[0].opts.find(v=>v!==q.a);w.ZeriQuizCore.answer(w.ZeriTerms.state,round,q,rw);assert(w.ZeriTerms.state.wrong[id].active)});
  await go('term-training');$('[data-term-start="all"]').click();await sleep(15);const active=w.ZeriTerms.state.active.id;await go('term/zt-破土');$('[data-term-practice]').click();
  t('切新名词组前保留未完组，可选择继续原组',()=>{assert($('#switch-dialog').open);assert.equal(w.ZeriTerms.state.active.id,active);$('#keep-round').click()});await sleep(15);
  await go('term-records');t('旧名词记录地址转到错题本，历史统计仍保留',()=>{assert.equal(w.location.hash,'#terms-wrong');assert(w.ZeriTerms.state.sessions.length);assert(!$('[data-view="records"]'))});

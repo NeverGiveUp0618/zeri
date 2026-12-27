@@ -1,5 +1,5 @@
 /* 择日学习 Service Worker —— 离线缓存 */
-const CACHE = 'zeri-v58-tridrill';
+const CACHE = 'zeri-v59-tridrill-polish';
 const ASSETS = [
   './', './index.html', './question-bank/app.css', './question-bank/app.css?v=55', './question-bank/app.css?v=56', './question-bank/app.css?v=58', './question-bank/data.js',
   './question-bank/core.js', './question-bank/core.js?v=57', './question-bank/app.js', './question-bank/app.js?v=58', './question-bank/glossary/data.js',

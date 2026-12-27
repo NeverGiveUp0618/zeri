@@ -7,7 +7,7 @@
   let api = null;
   let state = {};
   let mode = 'contrast', activeCat = '全部', wrongOnly = false;
-  let queue = [], idx = 0, roundOk = 0, roundWrongIds = [], stepIdx = 0, stepRes = [];
+  let queue = [], idx = 0, roundOk = 0, roundWrongIds = [], stepIdx = 0, stepRes = [], streak = 0;
 
   function load() {
     try { state = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch { state = {}; }
@@ -56,12 +56,14 @@
     return pool.slice(0, limit);
   }
 
+  const WX_CLS = { 甲: 'wx-m', 乙: 'wx-m', 寅: 'wx-m', 卯: 'wx-m', 丙: 'wx-h', 丁: 'wx-h', 巳: 'wx-h', 午: 'wx-h', 戊: 'wx-t', 己: 'wx-t', 辰: 'wx-t', 戌: 'wx-t', 丑: 'wx-t', 未: 'wx-t', 庚: 'wx-j', 辛: 'wx-j', 申: 'wx-j', 酉: 'wx-j', 壬: 'wx-s', 癸: 'wx-s', 亥: 'wx-s', 子: 'wx-s' };
+  function gzSpan(ch) { return `<b class="${WX_CLS[ch] || ''}">${esc(ch)}</b>`; }
   function panHtml(it) {
     const labels = ['年柱', '月柱', '日柱', '时柱'];
     const ps = it.pillars || [];
     return `<div class="zd-pan">
       <div class="zd-pan-top"><span>${esc(it.use || '日课审定')}</span><span>${esc(it.shan || '')}</span></div>
-      <div class="zd-cols">${ps.map((p, i) => `<div class="zd-col"><small>${labels[i] || ''}</small><b>${esc(p.charAt(0))}</b><b>${esc(p.charAt(1))}</b></div>`).join('')}</div>
+      <div class="zd-cols">${ps.map((p, i) => `<div class="zd-col"><small>${labels[i] || ''}</small>${gzSpan(p.charAt(0))}${gzSpan(p.charAt(1))}</div>`).join('')}</div>
     </div>`;
   }
 
@@ -111,8 +113,9 @@
     }).join('')}</div>`;
 
     page(`<div class="reading">
-      <div class="back-row"><a href="#bank">← 返回题库</a><span class="muted">L3 三步连审 · 第 ${idx + 1}/${queue.length} 课</span></div>
+      <div class="back-row"><a href="#bank">← 返回题库</a><span class="muted">L3 三步连审 · 第 ${idx + 1}/${queue.length} 课${streak >= 2 ? ' · 🔥连对' + streak : ''}</span></div>
       ${barHtml(all)}
+      <div class="zd-prog"><i style="width:${Math.round(((idx + stepIdx / 3) / queue.length) * 100)}%"></i></div>
       <section class="question-card">
         ${panHtml(it)}${stepBar}
         <div class="zd-focus">${esc(cur.focus)}</div>
@@ -129,6 +132,7 @@
         if (done) return; done = true;
         const pick = opts[+btn.dataset.di];
         stepRes[stepIdx] = !!pick.ok;
+        streak = pick.ok ? streak + 1 : 0;
         btn.classList.add(pick.ok ? 'correct' : 'wrong');
         if (!pick.ok) document.querySelectorAll('.zd-opt').forEach(b2 => { if (opts[+b2.dataset.di].ok) b2.classList.add('correct'); });
 
@@ -182,8 +186,9 @@
     const opts = flip ? [{ t: it.w, ok: false }, { t: it.a, ok: true }] : [{ t: it.a, ok: true }, { t: it.w, ok: false }];
 
     page(`<div class="reading">
-      <div class="back-row"><a href="#bank">← 返回题库</a><span class="muted">${title} · 第 ${idx + 1}/${queue.length} 题</span></div>
+      <div class="back-row"><a href="#bank">← 返回题库</a><span class="muted">${title} · 第 ${idx + 1}/${queue.length} 题${streak >= 2 ? ' · 🔥连对' + streak : ''}</span></div>
       ${barHtml(all)}
+      <div class="zd-prog"><i style="width:${Math.round((idx / queue.length) * 100)}%"></i></div>
       <section class="question-card" data-qid="${esc(it.id)}">
         <span class="badge">${esc(it.cat)} · 极速 2 选 1</span>
         ${mode === 'micro' ? panHtml(it) + `<div class="zd-focus">${esc(it.focus)}</div>` : ''}
@@ -202,9 +207,10 @@
         const rec = state[it.id] || { ok: 0, bad: 0, last: 0, wrong: 0 };
         rec.last = Date.now();
         if (pick.ok) {
-          roundOk++; rec.ok = (rec.ok || 0) + 1; rec.wrong = 0;
+          roundOk++; streak++; rec.ok = (rec.ok || 0) + 1; rec.wrong = 0;
           btn.classList.add('correct');
         } else {
+          streak = 0;
           if (!roundWrongIds.includes(it.id)) roundWrongIds.push(it.id);
           rec.bad = (rec.bad || 0) + 1; rec.wrong = 1;
           btn.classList.add('wrong');
